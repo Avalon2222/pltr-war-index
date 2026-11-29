@@ -69,3 +69,16 @@ def test_ambil_satu_tanpa_adjclose_pakai_close(monkeypatch):
     assert df["tanggal"].dt.strftime("%Y-%m-%d").tolist() == ["2024-01-02", "2024-01-03"]
     assert df["adj_close"].tolist() == [10.1235, 11.0]
     assert df["volume"].tolist() == [100, 0]
+
+
+def test_ambil_satu_kolom_kutipan_kurang_panjang_tetap_terbaca(monkeypatch):
+    data = {"chart": {"result": [{
+        "timestamp": [1_704_205_800, 1_704_292_200, 1_704_378_600],
+        "indicators": {"quote": [{"close": [10.0, 11.0, 12.0], "volume": [100]}],
+                       "adjclose": [{"adjclose": [10.0, 11.0]}]},
+    }]}}
+    monkeypatch.setattr(ambil_harga.requests, "get", lambda *a, **k: _Respons(data))
+    df = ambil_harga.ambil_satu("PLTR")
+    # Hari ketiga tanpa adj_close dibuang, hari kedua tanpa volume tetap ada dengan volume 0.
+    assert df["adj_close"].tolist() == [10.0, 11.0]
+    assert df["volume"].tolist() == [100, 0]

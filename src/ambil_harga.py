@@ -47,6 +47,12 @@ def _ke_unix(tanggal: str) -> int:
     return int(dt.timestamp())
 
 
+def _sepanjang(nilai: list | None, n: int) -> list:
+    """Samakan panjang kolom kutipan Yahoo dengan daftar timestamp; yang kurang diisi None."""
+    nilai = list(nilai or [])
+    return (nilai + [None] * n)[:n]
+
+
 def ambil_satu(ticker: str, mulai: str = MULAI) -> pd.DataFrame:
     """Harga harian satu ticker. Kolom: tanggal, ticker, close, adj_close, volume."""
     params = {
@@ -59,19 +65,23 @@ def ambil_satu(ticker: str, mulai: str = MULAI) -> pd.DataFrame:
     r.raise_for_status()
     hasil = r.json()["chart"]["result"][0]
     ind = hasil["indicators"]
+    waktu = hasil["timestamp"]
+    kutipan = ind["quote"][0]
     # Sebagian ticker (indeks, sebagian ETF) tidak punya blok "adjclose"; pakai close apa adanya.
-    adj = (ind.get("adjclose") or [{}])[0].get("adjclose") or ind["quote"][0]["close"]
+    adj = (ind.get("adjclose") or [{}])[0].get("adjclose") or kutipan["close"]
     df = pd.DataFrame(
         {
             # Timestamp Yahoo = jam buka bursa New York; tanggal lokalnya yang dipakai.
-            "tanggal": pd.to_datetime(hasil["timestamp"], unit="s", utc=True)
+            "tanggal": pd.to_datetime(waktu, unit="s", utc=True)
             .tz_convert("America/New_York")
             .tz_localize(None)
             .normalize(),
             "ticker": ticker,
-            "close": ind["quote"][0]["close"],
-            "adj_close": adj,
-            "volume": ind["quote"][0]["volume"],
+            # Kolom kutipan yang kurang panjang (candle terakhir belum punya volume) dulu membuat
+            # DataFrame gagal dibuat dan seluruh unduhan live jatuh ke snapshot; sisanya diisi kosong.
+            "close": _sepanjang(kutipan.get("close"), len(waktu)),
+            "adj_close": _sepanjang(adj, len(waktu)),
+            "volume": _sepanjang(kutipan.get("volume"), len(waktu)),
         }
     )
     df = df.dropna(subset=["adj_close"]).drop_duplicates("tanggal", keep="last")
