@@ -245,3 +245,13 @@ def test_minggu_terpanas_return_kosong_tidak_dihitung_turun():
     panas = intensitas.minggu_terpanas(df, 0.8).set_index("kelompok").loc["Minggu lonjakan korban"]
     assert panas["jumlah_minggu"] == 2
     assert panas["porsi_naik"] == 1.0
+
+
+def test_muat_peristiwa_kawasan_dirapikan(tmp_path):
+    csv = tmp_path / "peristiwa.csv"
+    csv.write_text("tanggal,peristiwa,kategori,kawasan,keterangan,sumber\n"
+                   "2024-01-01,Uji,eskalasi, Eropa ,,\n"
+                   "2024-01-02,Uji dua,eskalasi,EROPA,,\n"
+                   "2024-01-03,Uji tiga,eskalasi,,,\n")
+    df = muat_data.muat_peristiwa(csv)
+    assert list(df["kawasan"]) == ["Eropa", "Eropa", "Lainnya"]
