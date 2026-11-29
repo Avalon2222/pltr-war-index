@@ -29,6 +29,12 @@ def konflik_mingguan(konflik: pd.DataFrame, teater: list[str] | None = None) -> 
     if isinstance(teater, str):   # satu teater sebagai teks, bukan daftar huruf
         teater = [teater]
     if teater:
+        # Nama teater yang tidak ada di tabel dulu gagal sebagai KeyError pandas yang menyebut
+        # "korban_..." tanpa menyebut pilihan yang sah.
+        tersedia = [k[len("korban_"):] for k in df.columns if k.startswith("korban_") and k != "korban_total"]
+        asing = [t for t in teater if t not in tersedia]
+        if asing:
+            raise ValueError(f"Teater tidak dikenal: {asing}. Pilihan: {tersedia}")
         seri = df[[f"korban_{t}" for t in teater]].sum(axis=1)
     else:
         seri = df["korban_total"]
