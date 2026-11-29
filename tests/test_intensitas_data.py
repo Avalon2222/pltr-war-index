@@ -255,3 +255,9 @@ def test_muat_peristiwa_kawasan_dirapikan(tmp_path):
                    "2024-01-03,Uji tiga,eskalasi,,,\n")
     df = muat_data.muat_peristiwa(csv)
     assert list(df["kawasan"]) == ["Eropa", "Eropa", "Lainnya"]
+
+
+def test_konflik_mingguan_teater_tidak_dikenal_ditolak_dengan_pesan_jelas():
+    k = _konflik(14)
+    with pytest.raises(ValueError, match="Teater tidak dikenal.*Pilihan"):
+        intensitas.konflik_mingguan(k, ["Rusia-Ukraina", "Narnia"])
