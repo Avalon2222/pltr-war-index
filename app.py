@@ -575,6 +575,14 @@ with tab_tech:
         fig.update_yaxes(autorange="reversed")
         st.plotly_chart(rapikan(fig, 470), width="stretch")
 
+    vol = intensitas.volatilitas_tahunan(ret[list(TICKER)])
+    fig = go.Figure(go.Bar(x=vol.index, y=vol.values, marker_color=[WARNA_TICKER.get(t, AMBER) for t in vol.index],
+                           text=[f"{v:.0f}%" for v in vol.values], textposition="outside", cliponaxis=False,
+                           hovertemplate="%{x}: %{y:.1f}% per tahun<extra></extra>"))
+    fig.update_yaxes(title_text="Volatilitas tahunan (%)")
+    fig.update_layout(title="Seberapa liar tiap saham bergerak (simpangan baku return harian, disetahunkan)")
+    st.plotly_chart(rapikan(fig, 360), width="stretch")
+
     kb = intensitas.korelasi_bergulir(ret, saham if saham != "ITA" else "PLTR", ("ITA", "LMT", "QQQ"), 120)
     fig = go.Figure()
     for t in kb.columns:

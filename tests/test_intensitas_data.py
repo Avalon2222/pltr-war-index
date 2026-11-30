@@ -274,3 +274,12 @@ def test_ringkasan_drawdown_terdalam_dan_kini():
     assert r.loc[0, "tanggal_dasar"] == idx[2]
     assert r.loc[0, "drawdown_kini"] == pytest.approx(-25.0)
     assert r.loc[1, "drawdown_maks"] == pytest.approx(-10.0)
+
+
+def test_volatilitas_tahunan_skala_akar_252():
+    rng = np.random.default_rng(1)
+    ret = pd.DataFrame({"liar": rng.choice([-0.02, 0.02], 300), "tenang": rng.choice([-0.005, 0.005], 300),
+                        "baru": [np.nan] * 290 + [0.01] * 10})
+    vol = intensitas.volatilitas_tahunan(ret)
+    assert vol.index.tolist() == ["liar", "tenang"]      # "baru" baru 10 hari, dilewati
+    assert vol["liar"] == pytest.approx(ret["liar"].std() * np.sqrt(252) * 100)

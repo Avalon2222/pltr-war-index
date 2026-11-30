@@ -170,3 +170,16 @@ def ringkasan_drawdown(harga_lebar: pd.DataFrame) -> pd.DataFrame:
                       "drawdown_kini": float(seri.iloc[-1])})
     hasil = pd.DataFrame(baris, columns=["ticker", "drawdown_maks", "tanggal_dasar", "drawdown_kini"])
     return hasil.sort_values("drawdown_maks", kind="mergesort").reset_index(drop=True)
+
+
+HARI_BURSA_SETAHUN = 252
+
+
+def volatilitas_tahunan(ret_harian: pd.DataFrame) -> pd.Series:
+    """Volatilitas tahunan dalam persen: simpangan baku return harian x akar 252 hari bursa.
+
+    Saham dengan kurang dari 20 hari data dilewati karena angkanya belum stabil. Hasil diurutkan dari yang paling liar.
+    """
+    cukup = ret_harian.loc[:, ret_harian.count() >= 20]
+    vol = cukup.std() * np.sqrt(HARI_BURSA_SETAHUN) * 100
+    return vol.sort_values(ascending=False)
