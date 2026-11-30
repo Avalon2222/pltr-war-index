@@ -558,6 +558,14 @@ with tab_tech:
         if pilih:
             akhir = kin.iloc[-1].sort_values(ascending=False)
             st.caption(" · ".join(f"**{t}** {akhir[t] / 100:,.1f}x".replace(".", ",") for t in akhir.index))
+            dd = intensitas.ringkasan_drawdown(harga_adj.loc[harga_adj.index >= pd.Timestamp(mulai), pilih])
+            dd["tanggal_dasar"] = dd["tanggal_dasar"].map(tanggal_id)
+            st.dataframe(dd, hide_index=True, width="stretch", column_config={
+                "ticker": "Saham", "tanggal_dasar": "Titik terendah",
+                "drawdown_maks": st.column_config.NumberColumn("Turun terdalam", format="%.1f%%"),
+                "drawdown_kini": st.column_config.NumberColumn("Di bawah puncak sekarang", format="%.1f%%")})
+            st.caption("Drawdown = jarak harga dari puncak tertinggi sebelumnya. Kenaikan besar sering datang "
+                       "bersama jatuh yang dalam.")
     with c2:
         kor = ret[list(TICKER)].corr()
         fig = go.Figure(go.Heatmap(z=kor.values, x=kor.columns, y=kor.index, zmin=-1, zmax=1,

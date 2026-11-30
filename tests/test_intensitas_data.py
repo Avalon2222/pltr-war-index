@@ -261,3 +261,16 @@ def test_konflik_mingguan_teater_tidak_dikenal_ditolak_dengan_pesan_jelas():
     k = _konflik(14)
     with pytest.raises(ValueError, match="Teater tidak dikenal.*Pilihan"):
         intensitas.konflik_mingguan(k, ["Rusia-Ukraina", "Narnia"])
+
+
+def test_ringkasan_drawdown_terdalam_dan_kini():
+    idx = pd.date_range("2024-01-01", periods=5)
+    harga = pd.DataFrame({"A": [100, 120, 60, 90, 0.0], "B": [10, 9, 10, 11, 11]}, index=idx)
+    dd = intensitas.penurunan_dari_puncak(harga)
+    assert dd["A"].iloc[2] == pytest.approx(-50.0)
+    assert np.isnan(dd["A"].iloc[4])          # harga 0 dianggap tidak ada, bukan -100%
+    r = intensitas.ringkasan_drawdown(harga)
+    assert r["ticker"].tolist() == ["A", "B"]
+    assert r.loc[0, "tanggal_dasar"] == idx[2]
+    assert r.loc[0, "drawdown_kini"] == pytest.approx(-25.0)
+    assert r.loc[1, "drawdown_maks"] == pytest.approx(-10.0)

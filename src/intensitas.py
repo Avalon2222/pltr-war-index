@@ -146,3 +146,27 @@ def kinerja_relatif(harga_lebar: pd.DataFrame, mulai=None) -> pd.DataFrame:
     # inf dan seluruh garis saham itu hilang dari grafik. Pakai harga positif pertama.
     pertama = df.where(df > 0).bfill().iloc[0]
     return df / pertama * 100
+
+
+def penurunan_dari_puncak(harga_lebar: pd.DataFrame) -> pd.DataFrame:
+    """Drawdown harian dalam persen: seberapa jauh harga di bawah puncak tertinggi sebelumnya (0 = di puncak).
+
+    Harga 0/negatif dianggap tidak ada supaya satu baris rusak tidak membuat drawdown -100%.
+    """
+    bersih = harga_lebar.where(harga_lebar > 0)
+    puncak = bersih.cummax()
+    return (bersih / puncak - 1) * 100
+
+
+def ringkasan_drawdown(harga_lebar: pd.DataFrame) -> pd.DataFrame:
+    """Drawdown terdalam per saham beserta tanggalnya, diurutkan dari yang paling dalam."""
+    dd = penurunan_dari_puncak(harga_lebar)
+    baris = []
+    for t in dd.columns:
+        seri = dd[t].dropna()
+        if seri.empty:
+            continue
+        baris.append({"ticker": t, "drawdown_maks": float(seri.min()), "tanggal_dasar": seri.idxmin(),
+                      "drawdown_kini": float(seri.iloc[-1])})
+    hasil = pd.DataFrame(baris, columns=["ticker", "drawdown_maks", "tanggal_dasar", "drawdown_kini"])
+    return hasil.sort_values("drawdown_maks", kind="mergesort").reset_index(drop=True)
