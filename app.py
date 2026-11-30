@@ -299,7 +299,7 @@ with tab_grafik:
         fig.update_yaxes(title_text="Harga (USD)", row=1, col=1)
         fig.update_yaxes(title_text="Korban/minggu", row=2, col=1)
         fig.update_layout(title=f"{TICKER[saham]} vs perang dunia", hovermode="closest")
-        st.plotly_chart(rapikan(fig, 660, legenda_bawah=True), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 660, legenda_bawah=True), width="stretch")
     st.caption("Korban = perkiraan terbaik (best estimate) UCDP untuk kekerasan bersenjata terorganisasi. "
                "Data 2026 masih rilis awal (UCDP Candidate) dan bisa direvisi.")
 
@@ -362,14 +362,14 @@ with tab_satu:
     fig.update_yaxes(title_text="CAR (%)", row=1, col=1)
     fig.update_yaxes(title_text="AR harian (%)", row=2, col=1)
     fig.update_layout(title=f"Abnormal return kumulatif di sekitar peristiwa (patokan: {nama_patokan})")
-    st.plotly_chart(rapikan(fig, 520), use_container_width=True)
+    st.plotly_chart(rapikan(fig, 520), width="stretch")
 
     with st.expander("Tabel harian"):
         tampil = tab.assign(tanggal=tab["tanggal"].dt.strftime("%Y-%m-%d"))
         for kol in ["return", "return_normal", "ar", "car"]:
             tampil[kol] = (tampil[kol] * 100).round(2)
         st.dataframe(tampil.rename(columns={"return": "return (%)", "return_normal": "return normal (%)",
-                                            "ar": "AR (%)", "car": "CAR (%)"}), hide_index=True, use_container_width=True)
+                                            "ar": "AR (%)", "car": "CAR (%)"}), hide_index=True, width="stretch")
         st.caption(f"Market model dari 120 hari bursa ({sp.JENDELA_ESTIMASI[0]} s/d {sp.JENDELA_ESTIMASI[1]}): "
                    f"return normal = {h.alpha * 100:.3f}% + {h.beta:.2f} × return {patokan or '—'}. "
                    f"Simpangan baku residual {h.sigma * 100:.2f}% per hari.")
@@ -406,7 +406,7 @@ with tab_semua:
         fig.update_xaxes(title_text="Hari bursa relatif")
         fig.update_yaxes(title_text="CAR rata-rata (%)")
         fig.update_layout(title=f"Rata-rata CAR {saham} per jenis peristiwa (pita = interval kepercayaan 95%)")
-        st.plotly_chart(rapikan(fig, 480, legenda_bawah=True), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 480, legenda_bawah=True), width="stretch")
     with c2:
         per_kat = (terpilih.groupby("kategori")
                    .agg(n=("car", "size"), car_rata=("car", "mean"), median=("car", "median"),
@@ -421,7 +421,7 @@ with tab_semua:
                 "Median": per_kat["median"].map(persen),
                 "Porsi naik": per_kat["porsi_naik"].map(lambda x: persen(x, 0, False)),
                 "Signifikan": per_kat["signifikan"].astype(int),
-            }), hide_index=True, use_container_width=True)
+            }), hide_index=True, width="stretch")
         tanpa_lap = terpilih[terpilih["laporan_keuangan"].isna()]
         st.markdown(
             f"- **Perang baru pecah** dan **eskalasi** rata-rata membuat {saham} bergerak "
@@ -445,7 +445,7 @@ with tab_semua:
     fig.add_vline(x=0, line_color="#3a4152")
     fig.update_xaxes(title_text=f"CAR hari {jendela[0]} s/d +{jendela[1]} (%)")
     fig.update_layout(title="CAR setiap peristiwa (garis tepi putih = signifikan p < 0,05)")
-    st.plotly_chart(rapikan(fig, max(420, 19 * len(urut))), use_container_width=True)
+    st.plotly_chart(rapikan(fig, max(420, 19 * len(urut))), width="stretch")
 
     st.markdown("##### 🎲 Uji plasebo: perang vs tanggal acak")
     c1, c2 = st.columns([2, 1])
@@ -457,7 +457,7 @@ with tab_semua:
         fig.update_xaxes(title_text=f"Rata-rata CAR dari {len(terpilih)} tanggal acak (%)")
         fig.update_yaxes(title_text="Frekuensi")
         fig.update_layout(title="1.000 kali memilih tanggal acak", showlegend=False)
-        st.plotly_chart(rapikan(fig, 340), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 340), width="stretch")
     with c2:
         st.metric("p-value plasebo", f"{p_acak:.2f}".replace(".", ","))
         st.markdown(
@@ -498,7 +498,7 @@ with tab_intensitas:
         fig.update_yaxes(title_text="Harga (USD)", secondary_y=True, showgrid=False, rangemode="tozero",
                          tickprefix="$", tickformat=",.0f")
         fig.update_layout(title=f"Korban konflik ({', '.join(teater) if teater else 'dunia'}) vs {saham}")
-        st.plotly_chart(rapikan(fig, 420), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 420), width="stretch")
     with c2:
         fig = go.Figure()
         batas = float(lag["batas"].iloc[0])
@@ -509,7 +509,7 @@ with tab_intensitas:
         fig.update_xaxes(title_text="Lag (minggu); positif = return sesudah lonjakan", dtick=1)
         fig.update_yaxes(title_text="Korelasi", range=[-0.35, 0.35])
         fig.update_layout(title=f"Korelasi lonjakan korban vs return lebih {saham}", showlegend=False)
-        st.plotly_chart(rapikan(fig, 420), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 420), width="stretch")
 
     panas = intensitas.minggu_terpanas(gab)
     c1, c2 = st.columns([1, 1.3])
@@ -521,7 +521,7 @@ with tab_intensitas:
             "Rata-rata return lebih": panas["rata_return_lebih"].map(persen),
             "Median": panas["median_return_lebih"].map(persen),
             "Porsi minggu naik": panas["porsi_naik"].map(lambda x: persen(x, 0, False)),
-        }), hide_index=True, use_container_width=True)
+        }), hide_index=True, width="stretch")
         r0 = float(lag.loc[lag["lag"] == 0, "korelasi"].iloc[0])
         st.caption(f"Korelasi di minggu yang sama r = {r0:.3f}; batas kebetulan ±{batas:.3f}. "
                    f"'Return lebih' = return {saham} dikurangi return {patokan or '0'} di minggu yang sama.")
@@ -533,7 +533,7 @@ with tab_intensitas:
         fig.update_xaxes(title_text="Perubahan log korban dibanding minggu sebelumnya")
         fig.update_yaxes(title_text=f"Return lebih {saham} (%)")
         fig.update_layout(title="Setiap titik = satu minggu", showlegend=False)
-        st.plotly_chart(rapikan(fig, 360), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 360), width="stretch")
 
 # ----------------------------------------------------------------------------
 # 4e. PERTAHANAN ATAU TEKNOLOGI?
@@ -554,7 +554,7 @@ with tab_tech:
         fig.update_yaxes(type="log", title_text="Nilai (awal = 100, skala log)",
                          tickvals=[25, 50, 100, 200, 500, 1000, 2000, 5000])
         fig.update_layout(title="Kinerja sejak tanggal mulai (termasuk dividen)")
-        st.plotly_chart(rapikan(fig, 430), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 430), width="stretch")
         if pilih:
             akhir = kin.iloc[-1].sort_values(ascending=False)
             st.caption(" · ".join(f"**{t}** {akhir[t] / 100:,.1f}x".replace(".", ",") for t in akhir.index))
@@ -565,7 +565,7 @@ with tab_tech:
                                    text=np.round(kor.values, 2), texttemplate="%{text:.2f}", textfont=dict(size=11), hovertemplate="%{y} × %{x}: %{z:.2f}<extra></extra>"))
         fig.update_layout(title="Korelasi return harian sejak IPO PLTR")
         fig.update_yaxes(autorange="reversed")
-        st.plotly_chart(rapikan(fig, 470), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 470), width="stretch")
 
     kb = intensitas.korelasi_bergulir(ret, saham if saham != "ITA" else "PLTR", ("ITA", "LMT", "QQQ"), 120)
     fig = go.Figure()
@@ -577,7 +577,7 @@ with tab_tech:
     fig.update_yaxes(title_text="Korelasi 120 hari", range=[-0.3, 1])
     fig.update_layout(title=f"Korelasi bergulir {saham if saham != 'ITA' else 'PLTR'} dengan saham pertahanan dan teknologi "
                             "(garis merah = perang baru pecah)")
-    st.plotly_chart(rapikan(fig, 380), use_container_width=True)
+    st.plotly_chart(rapikan(fig, 380), width="stretch")
     st.markdown(
         f"Sejak IPO, korelasi harian PLTR dengan **QQQ** {kor.loc['PLTR', 'QQQ']:.2f}, dengan **ITA** "
         f"{kor.loc['PLTR', 'ITA']:.2f}, dan dengan **Lockheed Martin** hanya {kor.loc['PLTR', 'LMT']:.2f}. "
@@ -592,7 +592,7 @@ with tab_data:
     st.markdown("##### Peristiwa perang yang diuji")
     tampil = peristiwa_semua.assign(tanggal=peristiwa_semua["tanggal"].dt.date)[
         ["tanggal", "peristiwa", "label_kategori", "kawasan", "keterangan", "sumber"]]
-    st.dataframe(tampil.rename(columns={"label_kategori": "jenis"}), hide_index=True, use_container_width=True,
+    st.dataframe(tampil.rename(columns={"label_kategori": "jenis"}), hide_index=True, width="stretch",
                  column_config={"sumber": st.column_config.LinkColumn("sumber", display_text="buka")})
     c1, c2, c3 = st.columns(3)
     c1.download_button("⬇️ peristiwa_perang.csv", peristiwa_semua.drop(columns=["label_kategori"]).to_csv(index=False).encode(),
