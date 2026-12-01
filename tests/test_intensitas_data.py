@@ -283,3 +283,16 @@ def test_volatilitas_tahunan_skala_akar_252():
     vol = intensitas.volatilitas_tahunan(ret)
     assert vol.index.tolist() == ["liar", "tenang"]      # "baru" baru 10 hari, dilewati
     assert vol["liar"] == pytest.approx(ret["liar"].std() * np.sqrt(252) * 100)
+
+
+def test_return_per_tahun_tahun_pertama_dari_harga_pertama():
+    idx = pd.to_datetime(["2020-10-01", "2020-12-31", "2021-06-01", "2021-12-31", "2022-12-30"])
+    harga = pd.DataFrame({"PLTR": [10.0, 20.0, 25.0, 30.0, 15.0], "SPY": [None, 100.0, 0.0, 110.0, 99.0]}, index=idx)
+    r = intensitas.return_per_tahun(harga)
+    assert list(r.index) == [2020, 2021, 2022]
+    assert r.loc[2020, "PLTR"] == pytest.approx(100.0)
+    assert r.loc[2021, "PLTR"] == pytest.approx(50.0)
+    assert r.loc[2022, "PLTR"] == pytest.approx(-50.0)
+    assert r.loc[2020, "SPY"] == pytest.approx(0.0)          # satu-satunya harga 2020 = titik awal dan akhir
+    assert r.loc[2021, "SPY"] == pytest.approx(10.0)         # harga 0 diabaikan
+    assert intensitas.return_per_tahun(harga.iloc[0:0]).empty

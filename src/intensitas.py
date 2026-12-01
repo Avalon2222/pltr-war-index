@@ -183,3 +183,21 @@ def volatilitas_tahunan(ret_harian: pd.DataFrame) -> pd.Series:
     cukup = ret_harian.loc[:, ret_harian.count() >= 20]
     vol = cukup.std() * np.sqrt(HARI_BURSA_SETAHUN) * 100
     return vol.sort_values(ascending=False)
+
+
+def return_per_tahun(harga_lebar: pd.DataFrame) -> pd.DataFrame:
+    """Return per tahun kalender (persen) untuk tiap saham: harga terakhir tahun itu dibanding harga terakhir tahun
+    sebelumnya. Tahun pertama sebuah saham (misalnya PLTR 2020, IPO September) dihitung dari harga pertamanya.
+
+    Hasil: index tahun, satu kolom per saham. Tahun tanpa data untuk sebuah saham = NaN.
+    """
+    if harga_lebar.empty:
+        return pd.DataFrame(columns=harga_lebar.columns)
+    bersih = harga_lebar.where(harga_lebar > 0)
+    akhir = bersih.groupby(bersih.index.year).last()
+    awal = bersih.groupby(bersih.index.year).first()
+    sebelumnya = akhir.shift(1)
+    # Saham yang belum ada di tahun sebelumnya memakai harga pertamanya di tahun berjalan sebagai titik awal.
+    dasar = sebelumnya.where(sebelumnya.notna(), awal)
+    hasil = (akhir / dasar - 1) * 100
+    return hasil.rename_axis("tahun")
