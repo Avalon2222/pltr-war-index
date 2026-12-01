@@ -201,3 +201,31 @@ def return_per_tahun(harga_lebar: pd.DataFrame) -> pd.DataFrame:
     dasar = sebelumnya.where(sebelumnya.notna(), awal)
     hasil = (akhir / dasar - 1) * 100
     return hasil.rename_axis("tahun")
+
+
+def hari_ekstrem(ret_harian: pd.DataFrame, saham: str, peristiwa: pd.DataFrame, n: int = 5, jendela_hari: int = 3) -> pd.DataFrame:
+    """N hari dengan return terbesar dan terkecil untuk satu saham, beserta peristiwa perang terdekat
+    (dalam ``jendela_hari`` kalender ke belakang) bila ada.
+
+    Membantu mengecek klaim "saham ini melonjak karena perang": kebanyakan hari ekstrem ternyata tidak dekat
+    dengan peristiwa apa pun (laporan keuangan, hype AI, dan sebagainya).
+    """
+    kolom = ["tanggal", "return_pct", "arah", "peristiwa_terdekat", "selisih_hari"]
+    seri = ret_harian[saham].dropna() if saham in ret_harian else pd.Series(dtype=float)
+    if seri.empty or n <= 0:
+        return pd.DataFrame(columns=kolom)
+    naik = seri[seri > 0].nlargest(n)
+    turun = seri[seri < 0].nsmallest(n)
+    ev = peristiwa.dropna(subset=["tanggal"]).sort_values("tanggal")
+    baris = []
+    for arah, pilih in (("naik", naik), ("turun", turun)):
+        for tanggal, r in pilih.items():
+            dekat = ev[(ev["tanggal"] <= tanggal) & (ev["tanggal"] >= tanggal - pd.Timedelta(days=jendela_hari))]
+            if dekat.empty:
+                nama, selisih = "", None
+            else:
+                terakhir = dekat.iloc[-1]
+                nama, selisih = terakhir["peristiwa"], int((tanggal - terakhir["tanggal"]).days)
+            baris.append({"tanggal": tanggal, "return_pct": float(r) * 100, "arah": arah,
+                          "peristiwa_terdekat": nama, "selisih_hari": selisih})
+    return pd.DataFrame(baris, columns=kolom)

@@ -296,3 +296,17 @@ def test_return_per_tahun_tahun_pertama_dari_harga_pertama():
     assert r.loc[2020, "SPY"] == pytest.approx(0.0)          # satu-satunya harga 2020 = titik awal dan akhir
     assert r.loc[2021, "SPY"] == pytest.approx(10.0)         # harga 0 diabaikan
     assert intensitas.return_per_tahun(harga.iloc[0:0]).empty
+
+
+def test_hari_ekstrem_cocokkan_peristiwa_dalam_jendela():
+    idx = pd.to_datetime(["2022-02-22", "2022-02-24", "2022-03-01", "2022-03-10", "2022-03-15"])
+    ret = pd.DataFrame({"PLTR": [0.01, 0.12, -0.08, 0.05, -0.02]}, index=idx)
+    ev = pd.DataFrame({"tanggal": pd.to_datetime(["2022-02-24", "2022-03-05"]),
+                       "peristiwa": ["Rusia menyerang Ukraina", "Peristiwa lain"]})
+    h = intensitas.hari_ekstrem(ret, "PLTR", ev, n=2, jendela_hari=3)
+    assert h["arah"].tolist() == ["naik", "naik", "turun", "turun"]
+    assert h.loc[0, "tanggal"] == pd.Timestamp("2022-02-24") and h.loc[0, "return_pct"] == pytest.approx(12.0)
+    assert h.loc[0, "peristiwa_terdekat"] == "Rusia menyerang Ukraina" and h.loc[0, "selisih_hari"] == 0
+    assert h.loc[1, "peristiwa_terdekat"] == ""                      # 10 Maret: peristiwa 5 Maret sudah 5 hari lewat
+    assert h.loc[2, "tanggal"] == pd.Timestamp("2022-03-01") and h.loc[2, "peristiwa_terdekat"] == ""
+    assert intensitas.hari_ekstrem(ret, "QQQ", ev).empty
