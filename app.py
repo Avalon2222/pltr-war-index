@@ -526,6 +526,20 @@ with tab_intensitas:
         fig.update_layout(title=f"Korelasi lonjakan korban vs return lebih {saham}", showlegend=False)
         st.plotly_chart(rapikan(fig, 420), width="stretch")
 
+    porsi_teater = intensitas.porsi_teater_tahunan(konflik)
+    if not porsi_teater.empty:
+        fig = go.Figure()
+        for t in intensitas.TEATER:
+            d = porsi_teater[porsi_teater["teater"] == t]
+            if d.empty:
+                continue
+            fig.add_trace(go.Bar(x=d["tahun"].astype(str), y=d["persen"], name=t, marker_color=WARNA_TEATER[t],
+                                 customdata=d["korban"],
+                                 hovertemplate=t + " %{x}<br>%{y:.0f}% korban (%{customdata:,.0f})<extra></extra>"))
+        fig.update_layout(barmode="stack", title="Dari mana korban konflik dunia datang, per tahun (% korban)",
+                          yaxis=dict(title="% korban", range=[0, 100], ticksuffix="%"))
+        st.plotly_chart(rapikan(fig, 380, legenda_bawah=True), width="stretch")
+
     panas = intensitas.minggu_terpanas(gab)
     c1, c2 = st.columns([1, 1.3])
     with c1:

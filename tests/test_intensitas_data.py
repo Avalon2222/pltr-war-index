@@ -310,3 +310,16 @@ def test_hari_ekstrem_cocokkan_peristiwa_dalam_jendela():
     assert h.loc[1, "peristiwa_terdekat"] == ""                      # 10 Maret: peristiwa 5 Maret sudah 5 hari lewat
     assert h.loc[2, "tanggal"] == pd.Timestamp("2022-03-01") and h.loc[2, "peristiwa_terdekat"] == ""
     assert intensitas.hari_ekstrem(ret, "QQQ", ev).empty
+
+
+def test_porsi_teater_tahunan_jumlah_100_dan_lewati_tahun_kosong():
+    k = pd.DataFrame({
+        "tanggal": pd.to_datetime(["2021-05-01", "2022-01-01", "2022-06-01"]),
+        "korban_Rusia-Ukraina": [0, 30, 50], "korban_Sudan": [0, 10, 10], "korban_total": [0, 40, 60],
+    })
+    p = intensitas.porsi_teater_tahunan(k)
+    assert p["tahun"].unique().tolist() == [2022]                 # 2021 tanpa korban
+    assert p["teater"].tolist() == ["Rusia-Ukraina", "Sudan"]
+    assert p["korban"].tolist() == [80, 20]
+    assert p["persen"].tolist() == pytest.approx([80.0, 20.0])
+    assert intensitas.porsi_teater_tahunan(k[["tanggal"]]).empty
