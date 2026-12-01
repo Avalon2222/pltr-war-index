@@ -229,3 +229,24 @@ def hari_ekstrem(ret_harian: pd.DataFrame, saham: str, peristiwa: pd.DataFrame, 
             baris.append({"tanggal": tanggal, "return_pct": float(r) * 100, "arah": arah,
                           "peristiwa_terdekat": nama, "selisih_hari": selisih})
     return pd.DataFrame(baris, columns=kolom)
+
+
+def porsi_teater_tahunan(konflik: pd.DataFrame) -> pd.DataFrame:
+    """Porsi korban tiap teater konflik per tahun (persen dari total tahun itu), dalam bentuk panjang.
+
+    Teater yang tidak ada kolomnya di tabel dilewati. Tahun tanpa korban sama sekali tidak ditampilkan
+    karena porsinya tidak terdefinisi.
+    """
+    kolom = ["tahun", "teater", "korban", "persen"]
+    ada = [t for t in TEATER if f"korban_{t}" in konflik.columns]
+    if konflik.empty or not ada:
+        return pd.DataFrame(columns=kolom)
+    tahun = pd.to_datetime(konflik["tanggal"]).dt.year
+    per_tahun = konflik[[f"korban_{t}" for t in ada]].groupby(tahun).sum()
+    per_tahun.columns = ada
+    total = per_tahun.sum(axis=1)
+    per_tahun = per_tahun[total > 0]
+    persen = per_tahun.div(per_tahun.sum(axis=1), axis=0) * 100
+    panjang = per_tahun.rename_axis("tahun").reset_index().melt("tahun", var_name="teater", value_name="korban")
+    panjang["persen"] = persen.rename_axis("tahun").reset_index().melt("tahun", var_name="teater", value_name="p")["p"].values
+    return panjang[kolom]
