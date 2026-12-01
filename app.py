@@ -303,6 +303,21 @@ with tab_grafik:
     st.caption("Korban = perkiraan terbaik (best estimate) UCDP untuk kekerasan bersenjata terorganisasi. "
                "Data 2026 masih rilis awal (UCDP Candidate) dan bisa direvisi.")
 
+    with st.expander(f"Hari paling ekstrem {saham}: ada perang di baliknya?"):
+        ekstrem = intensitas.hari_ekstrem(ret, saham, peristiwa_semua, n=5, jendela_hari=3)
+        if ekstrem.empty:
+            st.caption("Belum ada data return untuk saham ini.")
+        else:
+            ada = (ekstrem["peristiwa_terdekat"] != "").sum()
+            ekstrem["tanggal"] = ekstrem["tanggal"].map(tanggal_id)
+            st.dataframe(ekstrem, hide_index=True, width="stretch", column_config={
+                "tanggal": "Tanggal", "arah": "Arah",
+                "return_pct": st.column_config.NumberColumn("Return harian", format="%+.1f%%"),
+                "peristiwa_terdekat": "Peristiwa perang ≤ 3 hari sebelumnya",
+                "selisih_hari": st.column_config.NumberColumn("Jarak (hari)", format="%d")})
+            st.caption(f"{ada} dari {len(ekstrem)} hari paling ekstrem didahului peristiwa perang dalam 3 hari. "
+                       "Hari lainnya biasanya digerakkan laporan keuangan, kabar kontrak, atau sentimen saham teknologi.")
+
 # ----------------------------------------------------------------------------
 # 4b. SATU PERISTIWA
 # ----------------------------------------------------------------------------
