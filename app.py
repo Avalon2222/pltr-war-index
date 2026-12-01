@@ -583,6 +583,17 @@ with tab_tech:
     fig.update_layout(title="Seberapa liar tiap saham bergerak (simpangan baku return harian, disetahunkan)")
     st.plotly_chart(rapikan(fig, 360), width="stretch")
 
+    rt = intensitas.return_per_tahun(harga_adj[list(TICKER)])
+    if not rt.empty:
+        fig = go.Figure(go.Heatmap(
+            z=rt.T.values, x=[str(t) for t in rt.index], y=list(rt.columns), zmid=0,
+            colorscale=[[0, "#b91c1c"], [0.5, "#111827"], [1, "#15803d"]],
+            text=np.round(rt.T.values, 0), texttemplate="%{text:.0f}%", textfont=dict(size=11),
+            hovertemplate="%{y} %{x}: %{z:+.1f}%<extra></extra>", showscale=False))
+        fig.update_yaxes(autorange="reversed")
+        fig.update_layout(title="Return per tahun kalender (termasuk dividen; tahun berjalan belum penuh)")
+        st.plotly_chart(rapikan(fig, 60 + 34 * len(rt.columns)), width="stretch")
+
     kb = intensitas.korelasi_bergulir(ret, saham if saham != "ITA" else "PLTR", ("ITA", "LMT", "QQQ"), 120)
     fig = go.Figure()
     for t in kb.columns:
