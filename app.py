@@ -658,6 +658,9 @@ with tab_data:
     st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(harga_lebar, peristiwa).encode("utf-8"),
                        "laporan_pltr_war_index.md", "text/markdown",
                        help="Kinerja relatif saham, drawdown terdalam, dan peristiwa per kategori dan kawasan dalam format Markdown.")
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) yang merangkum kinerja saham dan peristiwa yang diuji. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(harga_lebar, peristiwa), language=None)
     with st.expander("🩺 Cek kualitas data"):
         st.caption("Pemeriksaan otomatis: harga ganda atau ≤ 0, ticker di luar daftar, hari konflik yang terlewat, total korban yang "
                    "tidak cocok, peristiwa tanpa sumber. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")

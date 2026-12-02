@@ -89,3 +89,21 @@ def laporan_markdown(harga_lebar: pd.DataFrame, peristiwa: pd.DataFrame, n_terat
         baris += [f"| {k} | {v} |" for k, v in kawasan.items()]
     baris += ["", "_Sumber: Yahoo Finance, UCDP, kurasi peristiwa manual; diolah di PLTR War Index._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(harga_lebar: pd.DataFrame, peristiwa: pd.DataFrame, saham: str = "PLTR", patokan: str = "SPY", batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum kinerja saham vs patokan, siap ditempel ke media sosial."""
+    if harga_lebar.empty or saham not in harga_lebar.columns:
+        return f"PLTR War Index: belum ada data harga untuk {saham}."
+    relatif = intensitas.kinerja_relatif(harga_lebar).ffill().iloc[-1]
+    awal = pd.Timestamp(harga_lebar[saham].first_valid_index())
+    teks = f"PLTR War Index: sejak {awal:%b %Y} saham {saham} {relatif[saham] - 100:+.0f}%"
+    if patokan in relatif.index and pd.notna(relatif[patokan]):
+        teks += f" vs {patokan} {relatif[patokan] - 100:+.0f}%"
+    dd = intensitas.ringkasan_drawdown(harga_lebar[[saham]])
+    if not dd.empty:
+        teks += f", drawdown terdalam {dd.iloc[0]['drawdown_maks'] * 100:.0f}%"
+    teks += f". {len(peristiwa)} peristiwa perang diuji dengan event study. #PLTR #saham"
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks
