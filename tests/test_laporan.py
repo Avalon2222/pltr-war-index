@@ -84,3 +84,18 @@ def test_laporan_markdown_lengkap():
 def test_laporan_markdown_kosong():
     lebar = sp.tabel_harga(_harga(), "close").iloc[0:0]
     assert "Tidak ada data harga" in laporan.laporan_markdown(lebar, _peristiwa())
+
+
+def test_teks_bagikan_lengkap_dan_dipotong():
+    lebar = sp.tabel_harga(_harga(), "close")
+    teks = laporan.teks_bagikan(lebar, _peristiwa())
+    assert teks.startswith("PLTR War Index: sejak Jan 2024 saham PLTR +")
+    assert "vs SPY +" in teks and "drawdown terdalam -" in teks
+    assert "3 peristiwa perang diuji" in teks and teks.endswith("#PLTR #saham") and len(teks) <= 280
+    pendek = laporan.teks_bagikan(lebar, _peristiwa(), batas=40)
+    assert len(pendek) <= 40 and pendek.endswith("…")
+
+
+def test_teks_bagikan_tanpa_saham():
+    lebar = sp.tabel_harga(_harga(), "close")[["SPY"]]
+    assert "belum ada data harga untuk PLTR" in laporan.teks_bagikan(lebar, _peristiwa())
