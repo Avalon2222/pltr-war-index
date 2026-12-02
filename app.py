@@ -23,7 +23,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import intensitas, muat_data
+from src import intensitas, laporan, muat_data
 from src import studi_peristiwa as sp
 from src.ambil_harga import TICKER
 
@@ -124,10 +124,10 @@ def ambil_lainnya():
 
 
 @st.cache_data(show_spinner="Menjalankan event study...")
-def hitung_studi(harga: pd.DataFrame, peristiwa: pd.DataFrame, laporan: pd.DataFrame, saham: str,
+def hitung_studi(harga: pd.DataFrame, peristiwa: pd.DataFrame, laporan_keuangan: pd.DataFrame, saham: str,
                  patokan: str | None, jendela: tuple[int, int]):
     ret = sp.tabel_return(harga)
-    return sp.studi_semua(ret, peristiwa, saham, patokan, jendela, laporan)
+    return sp.studi_semua(ret, peristiwa, saham, patokan, jendela, laporan_keuangan)
 
 
 @st.cache_data(show_spinner="Membuat 1.000 tanggal acak untuk uji plasebo...")
@@ -135,7 +135,7 @@ def hitung_plasebo(harga: pd.DataFrame, n: int, saham: str, patokan: str | None,
     return sp.uji_plasebo(sp.tabel_return(harga), n, saham, patokan, jendela, n_ulang=1000)
 
 
-peristiwa_semua, konflik, laporan = ambil_lainnya()
+peristiwa_semua, konflik, laporan_keuangan = ambil_lainnya()
 
 # ----------------------------------------------------------------------------
 # 2. SIDEBAR
@@ -166,7 +166,7 @@ with st.sidebar:
         format_func=lambda k: muat_data.KATEGORI[k],
     )
     buang_laporan = st.checkbox(
-        "Buang peristiwa yang bertabrakan dengan laporan keuangan PLTR", value=False,
+        "Buang peristiwa yang bertabrakan dengan laporan_keuangan keuangan PLTR", value=False,
         help="Laporan kuartalan sering menggerakkan PLTR 10-30% dalam sehari. Kalau jatuh di jendela yang sama, "
              "gerakannya sulit dipisahkan dari efek perang.",
     )
@@ -182,7 +182,7 @@ harga_adj = sp.tabel_harga(harga, "adj_close")
 ret = sp.tabel_return(harga)
 
 peristiwa = peristiwa_semua[peristiwa_semua["kategori"].isin(kategori)]
-ringkasan, detail = hitung_studi(harga, peristiwa_semua, laporan, saham, patokan, jendela)
+ringkasan, detail = hitung_studi(harga, peristiwa_semua, laporan_keuangan, saham, patokan, jendela)
 if not ringkasan.empty:
     ringkasan["label_kategori"] = ringkasan["kategori"].map(muat_data.KATEGORI)
 terpilih = ringkasan[ringkasan["kategori"].isin(kategori)]
@@ -207,7 +207,7 @@ if terpilih.empty:
 plasebo = hitung_plasebo(harga, len(terpilih), saham, patokan, jendela)
 car_rata = float(terpilih["car"].mean())
 p_acak = sp.p_plasebo(car_rata, plasebo)
-# Reaksi terbesar/terburuk diambil dari peristiwa yang TIDAK bertabrakan dengan laporan keuangan,
+# Reaksi terbesar/terburuk diambil dari peristiwa yang TIDAK bertabrakan dengan laporan_keuangan keuangan,
 # supaya yang tampil benar-benar efek perang (kalau semuanya bertabrakan, pakai semua).
 bersih = terpilih[terpilih["laporan_keuangan"].isna()]
 bersih = bersih if not bersih.empty else terpilih
@@ -223,7 +223,7 @@ k2.metric("Peristiwa signifikan (p < 0,05)", f"{int((terpilih['p_value'] < 0.05)
 k3.metric("p-value vs tanggal acak", f"{p_acak:.2f}".replace(".", ","),
           help="Uji plasebo: seberapa sering 1.000 kumpulan tanggal acak menghasilkan rata-rata CAR seekstrem ini.")
 k4.metric("Reaksi terbesar", persen(terbaik["car"]), terbaik["peristiwa"], delta_color="off",
-          help="Tanpa peristiwa yang bertabrakan dengan laporan keuangan PLTR.")
+          help="Tanpa peristiwa yang bertabrakan dengan laporan_keuangan keuangan PLTR.")
 
 if p_acak >= 0.05:
     vonis = (f"**Vonis:** secara rata-rata, {saham} **tidak** bergerak lebih aneh setelah perang dibanding hari-hari acak "
@@ -316,7 +316,7 @@ with tab_grafik:
                 "peristiwa_terdekat": "Peristiwa perang ≤ 3 hari sebelumnya",
                 "selisih_hari": st.column_config.NumberColumn("Jarak (hari)", format="%d")})
             st.caption(f"{ada} dari {len(ekstrem)} hari paling ekstrem didahului peristiwa perang dalam 3 hari. "
-                       "Hari lainnya biasanya digerakkan laporan keuangan, kabar kontrak, atau sentimen saham teknologi.")
+                       "Hari lainnya biasanya digerakkan laporan_keuangan keuangan, kabar kontrak, atau sentimen saham teknologi.")
 
 # ----------------------------------------------------------------------------
 # 4b. SATU PERISTIWA
@@ -344,7 +344,7 @@ with tab_satu:
     st.caption(p["keterangan"])
     if isinstance(baris["laporan_keuangan"], str):
         st.warning(f"⚠️ Laporan keuangan PLTR **{baris['laporan_keuangan']}** jatuh di dalam jendela ini. "
-                   "Sebagian (bisa juga sebagian besar) gerakan harga kemungkinan berasal dari laporan itu, bukan dari perang.")
+                   "Sebagian (bisa juga sebagian besar) gerakan harga kemungkinan berasal dari laporan_keuangan itu, bukan dari perang.")
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric(f"CAR hari {jendela[0]} s/d +{jendela[1]}", persen(h.car))
@@ -442,14 +442,14 @@ with tab_semua:
             f"- **Perang baru pecah** dan **eskalasi** rata-rata membuat {saham} bergerak "
             f"{persen(terpilih.loc[terpilih['kategori'].isin(['perang_baru', 'eskalasi']), 'car'].mean())}, "
             f"sedangkan **gencatan senjata** {persen(terpilih.loc[terpilih['kategori'] == 'deeskalasi', 'car'].mean())}.\n"
-            f"- Tanpa peristiwa yang bertabrakan dengan laporan keuangan ({len(tanpa_lap)} peristiwa), rata-rata CAR "
+            f"- Tanpa peristiwa yang bertabrakan dengan laporan_keuangan keuangan ({len(tanpa_lap)} peristiwa), rata-rata CAR "
             f"menjadi {persen(tanpa_lap['car'].mean())}.\n"
-            f"- Reaksi terbesar tanpa gangguan laporan keuangan: **{terbaik['peristiwa']}** ({persen(terbaik['car'])}). "
+            f"- Reaksi terbesar tanpa gangguan laporan_keuangan keuangan: **{terbaik['peristiwa']}** ({persen(terbaik['car'])}). "
             f"Terburuk: **{terburuk['peristiwa']}** ({persen(terburuk['car'])})."
         )
 
     urut = terpilih.sort_values("car")
-    teks_lap = np.where(urut["laporan_keuangan"].notna(), " ⚠️ laporan " + urut["laporan_keuangan"].fillna(""), "")
+    teks_lap = np.where(urut["laporan_keuangan"].notna(), " ⚠️ laporan_keuangan " + urut["laporan_keuangan"].fillna(""), "")
     fig = go.Figure(go.Bar(
         y=urut["peristiwa"] + " (" + bulan_tahun(urut["tanggal"]) + ")", x=urut["car"] * 100, orientation="h",
         marker=dict(color=[WARNA_KATEGORI[k] for k in urut["kategori"]],
@@ -655,6 +655,10 @@ with tab_data:
                        "peristiwa_perang.csv", "text/csv")
     c2.download_button("⬇️ harga_saham.csv", harga.to_csv(index=False).encode(), "harga_saham.csv", "text/csv")
     c3.download_button("⬇️ konflik_harian.csv", konflik.to_csv(index=False).encode(), "konflik_harian.csv", "text/csv")
+    with st.expander("🩺 Cek kualitas data"):
+        st.caption("Pemeriksaan otomatis: harga ganda atau ≤ 0, ticker di luar daftar, hari konflik yang terlewat, total korban yang "
+                   "tidak cocok, peristiwa tanpa sumber. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
+        st.dataframe(laporan.cek_kualitas(harga, konflik, peristiwa_semua), width="stretch", hide_index=True)
 
     st.markdown(f"""
 | Data | Sumber | Isi | Pembaruan |
@@ -662,7 +666,7 @@ with tab_data:
 | Harga saham | [Yahoo Finance](https://finance.yahoo.com/quote/PLTR/) (chart API, tanpa key) | Harga harian {", ".join(TICKER)} sejak {tanggal_id(harga["tanggal"].min())} ({ribuan(len(harga))} baris) | Live + snapshot mingguan |
 | Korban konflik | [UCDP GED 26.1 + Candidate](https://ucdp.uu.se/downloads/) (Universitas Uppsala) | Korban harian per teater konflik, {tanggal_id(konflik["tanggal"].min())} s/d {tanggal_id(konflik["tanggal"].max())} | GED tahunan, Candidate bulanan |
 | Peristiwa perang | Kurasi manual, tiap baris bertautan ke sumber | {len(peristiwa_semua)} peristiwa: perang baru, eskalasi, serangan AS, gencatan senjata | Manual |
-| Laporan keuangan PLTR | Kalender rilis publik, dicek dengan lonjakan volume | {len(laporan)} tanggal rilis kuartalan | Manual |
+| Laporan keuangan PLTR | Kalender rilis publik, dicek dengan lonjakan volume | {len(laporan_keuangan)} tanggal rilis kuartalan | Manual |
 """)
     st.caption("Catatan: peristiwa 2026 berasal dari pemberitaan yang masih berkembang; tanggalnya mengikuti sumber yang "
                "ditautkan. Korban UCDP 2026 adalah rilis awal dan biasanya bertambah saat revisi.")
@@ -691,8 +695,8 @@ with tab_cara:
 
 - **Peristiwa bertumpuk.** Beberapa peristiwa jatuh berdekatan (misalnya serangan AS ke Iran 22 Juni 2025 dan gencatan
   senjata dua hari kemudian), sehingga jendelanya saling menimpa.
-- **Laporan keuangan dan berita perusahaan.** PLTR sering melonjak 20-30% setelah laporan kuartalan atau kontrak besar.
-  Gunakan opsi "Buang peristiwa yang bertabrakan dengan laporan keuangan" di sidebar.
+- **Laporan keuangan dan berita perusahaan.** PLTR sering melonjak 20-30% setelah laporan_keuangan kuartalan atau kontrak besar.
+  Gunakan opsi "Buang peristiwa yang bertabrakan dengan laporan_keuangan keuangan" di sidebar.
 - **Pasar bisa tahu duluan.** Invasi Ukraina sudah diperingatkan berminggu-minggu sebelumnya. Sebagian reaksi bisa
   terjadi sebelum hari 0, jadi coba geser jendela ke −10.
 - **Pemilihan peristiwa itu subjektif.** Daftar ini dikurasi; semua sumbernya bisa diperiksa di tab *Data & sources*.
