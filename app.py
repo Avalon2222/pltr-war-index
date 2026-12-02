@@ -655,6 +655,9 @@ with tab_data:
                        "peristiwa_perang.csv", "text/csv")
     c2.download_button("⬇️ harga_saham.csv", harga.to_csv(index=False).encode(), "harga_saham.csv", "text/csv")
     c3.download_button("⬇️ konflik_harian.csv", konflik.to_csv(index=False).encode(), "konflik_harian.csv", "text/csv")
+    st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(harga_lebar, peristiwa).encode("utf-8"),
+                       "laporan_pltr_war_index.md", "text/markdown",
+                       help="Kinerja relatif saham, drawdown terdalam, dan peristiwa per kategori dan kawasan dalam format Markdown.")
     with st.expander("🩺 Cek kualitas data"):
         st.caption("Pemeriksaan otomatis: harga ganda atau ≤ 0, ticker di luar daftar, hari konflik yang terlewat, total korban yang "
                    "tidak cocok, peristiwa tanpa sumber. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")

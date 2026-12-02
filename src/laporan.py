@@ -60,3 +60,32 @@ def cek_kualitas(harga: pd.DataFrame, konflik: pd.DataFrame, peristiwa: pd.DataF
         catat("Peristiwa tanpa kategori", kategori_kosong, kategori_kosong > 0)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(harga_lebar: pd.DataFrame, peristiwa: pd.DataFrame, n_teratas: int = 5) -> str:
+    """Laporan Markdown: kinerja relatif saham, drawdown terdalam, dan peristiwa per kategori dan kawasan."""
+    baris = ["# PLTR War Index: saham Palantir dan perang", ""]
+    if harga_lebar.empty:
+        baris.append("_Tidak ada data harga._")
+        return "\n".join(baris)
+    awal, akhir = harga_lebar.index.min(), harga_lebar.index.max()
+    baris.append(f"Rentang harga: {pd.Timestamp(awal):%d %b %Y} – {pd.Timestamp(akhir):%d %b %Y}; peristiwa perang yang diuji: **{len(peristiwa)}**.")
+    relatif = intensitas.kinerja_relatif(harga_lebar).ffill().iloc[-1].sort_values(ascending=False)
+    baris += ["", "## Kinerja sejak awal rentang (awal = 100)", "", "| Saham | Nilai akhir | Perubahan |", "|---|---|---|"]
+    baris += [f"| {TICKER.get(t, t)} | {v:.0f} | {v - 100:+.0f}% |" for t, v in relatif.dropna().items()]
+    dd = intensitas.ringkasan_drawdown(harga_lebar).head(n_teratas)
+    if not dd.empty:
+        baris += ["", "## Drawdown terdalam", "", "| Saham | Drawdown maks | Tanggal dasar | Drawdown kini |", "|---|---|---|---|"]
+        baris += [f"| {TICKER.get(d.ticker, d.ticker)} | {d.drawdown_maks * 100:.0f}% | {pd.Timestamp(d.tanggal_dasar):%d %b %Y} | {d.drawdown_kini * 100:.0f}% |"
+                  for d in dd.itertuples()]
+    if not peristiwa.empty:
+        kategori = peristiwa["kategori"].value_counts()
+        kategori = kategori.reindex(sorted(kategori.index, key=lambda k: (-kategori[k], k)))
+        baris += ["", "## Peristiwa per kategori", "", "| Kategori | Peristiwa |", "|---|---|"]
+        baris += [f"| {k} | {v} |" for k, v in kategori.items()]
+        kawasan = peristiwa["kawasan"].value_counts()
+        kawasan = kawasan.reindex(sorted(kawasan.index, key=lambda k: (-kawasan[k], k))).head(n_teratas)
+        baris += ["", "## Kawasan terbanyak", "", "| Kawasan | Peristiwa |", "|---|---|"]
+        baris += [f"| {k} | {v} |" for k, v in kawasan.items()]
+    baris += ["", "_Sumber: Yahoo Finance, UCDP, kurasi peristiwa manual; diolah di PLTR War Index._"]
+    return "\n".join(baris)

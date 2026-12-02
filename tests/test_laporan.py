@@ -69,3 +69,18 @@ def test_cek_kualitas_kosong():
     hasil = _idx(laporan.cek_kualitas(_harga().iloc[0:0], _konflik().iloc[0:0], _peristiwa().iloc[0:0]))
     assert list(hasil.index) == ["Baris harga", "Hari konflik", "Peristiwa perang"]
     assert (hasil["status"] == "perhatian").all()
+
+
+def test_laporan_markdown_lengkap():
+    lebar = sp.tabel_harga(_harga(), "close")
+    teks = laporan.laporan_markdown(lebar, _peristiwa())
+    assert teks.startswith("# PLTR War Index: saham Palantir dan perang")
+    assert "peristiwa perang yang diuji: **3**" in teks
+    assert "## Kinerja sejak awal rentang (awal = 100)" in teks and "| Palantir |" in teks and "| S&P 500 (SPY) |" in teks
+    assert "## Drawdown terdalam" in teks
+    assert "| eskalasi | 1 |" in teks and "| Timur Tengah | 2 |" in teks
+
+
+def test_laporan_markdown_kosong():
+    lebar = sp.tabel_harga(_harga(), "close").iloc[0:0]
+    assert "Tidak ada data harga" in laporan.laporan_markdown(lebar, _peristiwa())
