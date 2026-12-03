@@ -178,6 +178,13 @@ with st.sidebar:
         help="Laporan kuartalan sering menggerakkan PLTR 10-30% dalam sehari. Kalau jatuh di jendela yang sama, "
              "gerakannya sulit dipisahkan dari efek perang.",
     )
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"saham": saham, "patokan": patokan, "jendela": jendela, "kategori": kategori}
+    bawaan_url = {"saham": list(TICKER)[0], "patokan": "SPY", "jendela": (-1, 10), "kategori": muat_data.URUTAN_KATEGORI}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     live = st.toggle("Harga live dari Yahoo Finance", value=True,
                      help="Kalau gagal, otomatis memakai snapshot mingguan di data/harga_saham.csv.")
     st.toggle("🎓 Mode belajar", key="mode_belajar", help="Tampilkan penjelasan singkat di setiap bagian.")
