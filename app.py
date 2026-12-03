@@ -23,7 +23,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import glosarium, intensitas, laporan, muat_data
+from src import glosarium, intensitas, laporan, muat_data, tautan
 from src import studi_peristiwa as sp
 from src.ambil_harga import TICKER
 
@@ -141,28 +141,36 @@ peristiwa_semua, konflik, laporan_keuangan = ambil_lainnya()
 # 2. SIDEBAR
 # ----------------------------------------------------------------------------
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.markdown("### ⚙️ Pengaturan")
     saham = st.selectbox(
-        "Saham yang diuji", list(TICKER), index=0, format_func=lambda t: f"{t} · {TICKER[t]}",
+        "Saham yang diuji", list(TICKER), index=list(TICKER).index(tautan.baca_pilihan(params_url, "saham", list(TICKER), list(TICKER)[0])), format_func=lambda t: f"{t} · {TICKER[t]}",
         help="Default PLTR. Coba ganti ke LMT atau ITA untuk membandingkan dengan saham pertahanan klasik.",
     )
     pilihan_patokan = {"SPY": "S&P 500 (SPY)", "QQQ": "Nasdaq-100 (QQQ)", "ITA": "ETF pertahanan (ITA)",
                        None: "Tanpa patokan (rata-rata saham itu sendiri)"}
     patokan = st.selectbox(
-        "Patokan pasar (market model)", list(pilihan_patokan), index=0, format_func=lambda k: pilihan_patokan[k],
+        "Patokan pasar (market model)", list(pilihan_patokan),
+        index=list(pilihan_patokan).index(tautan.baca_pilihan(params_url, "patokan", list(pilihan_patokan), "SPY")), format_func=lambda k: pilihan_patokan[k],
         help="Return 'normal' dihitung dari hubungan saham dengan patokan ini selama 120 hari bursa sebelum peristiwa.",
     )
     if patokan == saham:
         st.warning("Saham dan patokan sama; patokan diganti ke SPY.")
         patokan = "SPY" if saham != "SPY" else "QQQ"
-    jendela = st.slider("Jendela peristiwa (hari bursa)", -10, 40, (-1, 10),
+    jendela = st.slider("Jendela peristiwa (hari bursa)", -10, 40, tautan.baca_rentang(params_url, "jendela", -10, 40, (-1, 10)),
                         help="Hari 0 = hari bursa pertama pada/setelah peristiwa. (-1, 10) = sehari sebelum s/d 10 hari sesudah.")
     if jendela[0] > 0:
         jendela = (0, jendela[1])
     if jendela[1] < 1:
         jendela = (jendela[0], 1)
     kategori = st.multiselect(
-        "Jenis peristiwa", muat_data.URUTAN_KATEGORI, default=muat_data.URUTAN_KATEGORI,
+        "Jenis peristiwa", muat_data.URUTAN_KATEGORI,
+        default=tautan.baca_daftar(params_url, "kategori", muat_data.URUTAN_KATEGORI, muat_data.URUTAN_KATEGORI),
         format_func=lambda k: muat_data.KATEGORI[k],
     )
     buang_laporan = st.checkbox(
