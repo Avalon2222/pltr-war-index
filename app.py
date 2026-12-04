@@ -23,7 +23,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import glosarium, intensitas, laporan, muat_data, tautan
+from src import aksesibel, glosarium, intensitas, laporan, muat_data, tautan
 from src import studi_peristiwa as sp
 from src.ambil_harga import TICKER
 
@@ -314,7 +314,7 @@ with tab_grafik:
         fig.update_yaxes(title_text="Harga (USD)", row=1, col=1)
         fig.update_yaxes(title_text="Korban/minggu", row=2, col=1)
         fig.update_layout(title=f"{TICKER[saham]} vs perang dunia", hovermode="closest")
-        st.plotly_chart(rapikan(fig, 660, legenda_bawah=True), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g1", rapikan(fig, 660, legenda_bawah=True), width="stretch")
     st.caption("Korban = perkiraan terbaik (best estimate) UCDP untuk kekerasan bersenjata terorganisasi. "
                "Data 2026 masih rilis awal (UCDP Candidate) dan bisa direvisi.")
 
@@ -392,7 +392,7 @@ with tab_satu:
     fig.update_yaxes(title_text="CAR (%)", row=1, col=1)
     fig.update_yaxes(title_text="AR harian (%)", row=2, col=1)
     fig.update_layout(title=f"Abnormal return kumulatif di sekitar peristiwa (patokan: {nama_patokan})")
-    st.plotly_chart(rapikan(fig, 520), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g2", rapikan(fig, 520), width="stretch")
 
     with st.expander("Tabel harian"):
         tampil = tab.assign(tanggal=tab["tanggal"].dt.strftime("%Y-%m-%d"))
@@ -436,7 +436,7 @@ with tab_semua:
         fig.update_xaxes(title_text="Hari bursa relatif")
         fig.update_yaxes(title_text="CAR rata-rata (%)")
         fig.update_layout(title=f"Rata-rata CAR {saham} per jenis peristiwa (pita = interval kepercayaan 95%)")
-        st.plotly_chart(rapikan(fig, 480, legenda_bawah=True), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g3", rapikan(fig, 480, legenda_bawah=True), width="stretch")
     with c2:
         per_kat = (terpilih.groupby("kategori")
                    .agg(n=("car", "size"), car_rata=("car", "mean"), median=("car", "median"),
@@ -475,7 +475,7 @@ with tab_semua:
     fig.add_vline(x=0, line_color="#3a4152")
     fig.update_xaxes(title_text=f"CAR hari {jendela[0]} s/d +{jendela[1]} (%)")
     fig.update_layout(title="CAR setiap peristiwa (garis tepi putih = signifikan p < 0,05)")
-    st.plotly_chart(rapikan(fig, max(420, 19 * len(urut))), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g4", rapikan(fig, max(420, 19 * len(urut))), width="stretch")
 
     st.markdown("##### 🎲 Uji plasebo: perang vs tanggal acak")
     c1, c2 = st.columns([2, 1])
@@ -487,7 +487,7 @@ with tab_semua:
         fig.update_xaxes(title_text=f"Rata-rata CAR dari {len(terpilih)} tanggal acak (%)")
         fig.update_yaxes(title_text="Frekuensi")
         fig.update_layout(title="1.000 kali memilih tanggal acak", showlegend=False)
-        st.plotly_chart(rapikan(fig, 340), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g5", rapikan(fig, 340), width="stretch")
     with c2:
         st.metric("p-value plasebo", f"{p_acak:.2f}".replace(".", ","))
         st.markdown(
@@ -528,7 +528,7 @@ with tab_intensitas:
         fig.update_yaxes(title_text="Harga (USD)", secondary_y=True, showgrid=False, rangemode="tozero",
                          tickprefix="$", tickformat=",.0f")
         fig.update_layout(title=f"Korban konflik ({', '.join(teater) if teater else 'dunia'}) vs {saham}")
-        st.plotly_chart(rapikan(fig, 420), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g6", rapikan(fig, 420), width="stretch")
     with c2:
         fig = go.Figure()
         batas = float(lag["batas"].iloc[0])
@@ -539,7 +539,7 @@ with tab_intensitas:
         fig.update_xaxes(title_text="Lag (minggu); positif = return sesudah lonjakan", dtick=1)
         fig.update_yaxes(title_text="Korelasi", range=[-0.35, 0.35])
         fig.update_layout(title=f"Korelasi lonjakan korban vs return lebih {saham}", showlegend=False)
-        st.plotly_chart(rapikan(fig, 420), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g7", rapikan(fig, 420), width="stretch")
 
     porsi_teater = intensitas.porsi_teater_tahunan(konflik)
     if not porsi_teater.empty:
@@ -553,7 +553,7 @@ with tab_intensitas:
                                  hovertemplate=t + " %{x}<br>%{y:.0f}% korban (%{customdata:,.0f})<extra></extra>"))
         fig.update_layout(barmode="stack", title="Dari mana korban konflik dunia datang, per tahun (% korban)",
                           yaxis=dict(title="% korban", range=[0, 100], ticksuffix="%"))
-        st.plotly_chart(rapikan(fig, 380, legenda_bawah=True), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g8", rapikan(fig, 380, legenda_bawah=True), width="stretch")
 
     panas = intensitas.minggu_terpanas(gab)
     c1, c2 = st.columns([1, 1.3])
@@ -577,7 +577,7 @@ with tab_intensitas:
         fig.update_xaxes(title_text="Perubahan log korban dibanding minggu sebelumnya")
         fig.update_yaxes(title_text=f"Return lebih {saham} (%)")
         fig.update_layout(title="Setiap titik = satu minggu", showlegend=False)
-        st.plotly_chart(rapikan(fig, 360), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g9", rapikan(fig, 360), width="stretch")
 
 # ----------------------------------------------------------------------------
 # 4e. PERTAHANAN ATAU TEKNOLOGI?
@@ -598,7 +598,7 @@ with tab_tech:
         fig.update_yaxes(type="log", title_text="Nilai (awal = 100, skala log)",
                          tickvals=[25, 50, 100, 200, 500, 1000, 2000, 5000])
         fig.update_layout(title="Kinerja sejak tanggal mulai (termasuk dividen)")
-        st.plotly_chart(rapikan(fig, 430), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g10", rapikan(fig, 430), width="stretch")
         if pilih:
             akhir = kin.iloc[-1].sort_values(ascending=False)
             st.caption(" · ".join(f"**{t}** {akhir[t] / 100:,.1f}x".replace(".", ",") for t in akhir.index))
@@ -617,7 +617,7 @@ with tab_tech:
                                    text=np.round(kor.values, 2), texttemplate="%{text:.2f}", textfont=dict(size=11), hovertemplate="%{y} × %{x}: %{z:.2f}<extra></extra>"))
         fig.update_layout(title="Korelasi return harian sejak IPO PLTR")
         fig.update_yaxes(autorange="reversed")
-        st.plotly_chart(rapikan(fig, 470), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g11", rapikan(fig, 470), width="stretch")
 
     vol = intensitas.volatilitas_tahunan(ret[list(TICKER)])
     fig = go.Figure(go.Bar(x=vol.index, y=vol.values, marker_color=[WARNA_TICKER.get(t, AMBER) for t in vol.index],
@@ -625,7 +625,7 @@ with tab_tech:
                            hovertemplate="%{x}: %{y:.1f}% per tahun<extra></extra>"))
     fig.update_yaxes(title_text="Volatilitas tahunan (%)")
     fig.update_layout(title="Seberapa liar tiap saham bergerak (simpangan baku return harian, disetahunkan)")
-    st.plotly_chart(rapikan(fig, 360), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g12", rapikan(fig, 360), width="stretch")
 
     rt = intensitas.return_per_tahun(harga_adj[list(TICKER)])
     if not rt.empty:
@@ -636,7 +636,7 @@ with tab_tech:
             hovertemplate="%{y} %{x}: %{z:+.1f}%<extra></extra>", showscale=False))
         fig.update_yaxes(autorange="reversed")
         fig.update_layout(title="Return per tahun kalender (termasuk dividen; tahun berjalan belum penuh)")
-        st.plotly_chart(rapikan(fig, 60 + 34 * len(rt.columns)), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g13", rapikan(fig, 60 + 34 * len(rt.columns)), width="stretch")
 
     kb = intensitas.korelasi_bergulir(ret, saham if saham != "ITA" else "PLTR", ("ITA", "LMT", "QQQ"), 120)
     fig = go.Figure()
@@ -648,7 +648,7 @@ with tab_tech:
     fig.update_yaxes(title_text="Korelasi 120 hari", range=[-0.3, 1])
     fig.update_layout(title=f"Korelasi bergulir {saham if saham != 'ITA' else 'PLTR'} dengan saham pertahanan dan teknologi "
                             "(garis merah = perang baru pecah)")
-    st.plotly_chart(rapikan(fig, 380), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g14", rapikan(fig, 380), width="stretch")
     st.markdown(
         f"Sejak IPO, korelasi harian PLTR dengan **QQQ** {kor.loc['PLTR', 'QQQ']:.2f}, dengan **ITA** "
         f"{kor.loc['PLTR', 'ITA']:.2f}, dan dengan **Lockheed Martin** hanya {kor.loc['PLTR', 'LMT']:.2f}. "
