@@ -23,7 +23,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import aksesibel, glosarium, intensitas, laporan, muat_data, tautan
+from src import aksesibel, glosarium, intensitas, kesegaran, laporan, muat_data, tautan
 from src import studi_peristiwa as sp
 from src.ambil_harga import TICKER
 
@@ -251,6 +251,17 @@ st.markdown(vonis.replace("0.", "0,"))
 sumber_teks = "live dari Yahoo Finance" if sumber_harga == "live" else "snapshot mingguan (Yahoo Finance)"
 st.caption(f"Harga {sumber_teks}, terakhir {tanggal_id(harga['tanggal'].max())}. "
            f"Korban konflik UCDP sampai {tanggal_id(konflik['tanggal'].max())}.")
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("Harga saham", harga["tanggal"], "mingguan"),
+    kesegaran.ringkas_dataset("Korban konflik harian (UCDP)", konflik["tanggal"], "bulanan"),
+    kesegaran.ringkas_dataset("Laporan keuangan PLTR", laporan_keuangan["tanggal_rilis"], "kuartalan"),
+    kesegaran.ringkas_dataset("Peristiwa perang (kurasi)", peristiwa_semua["tanggal"], "statis"),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 tab_grafik, tab_satu, tab_semua, tab_intensitas, tab_tech, tab_data, tab_cara = st.tabs(
     ["📈 War chart", "🎯 Single event", "📊 All wars", "🔥 War intensity", "🛡️ Defense or tech?",
@@ -696,6 +707,12 @@ with tab_data:
 # 4g. CARA KERJA
 # ----------------------------------------------------------------------------
 with tab_cara:
+    # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
+    with st.expander("📅 Cakupan & kesegaran data"):
+        st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
+                   "🟢 sesuai jadwal, 🟡 mulai terlambat, 🔴 jauh lewat jadwal, ⚪ arsip yang memang tidak diperbarui.")
+        st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
+
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander("📖 Glosarium istilah"):
         kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: CAR", key="cari_istilah")
