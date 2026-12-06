@@ -23,7 +23,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import aksesibel, glosarium, intensitas, kesegaran, laporan, muat_data, panduan, tautan
+from src import aksesibel, glosarium, intensitas, kesegaran, laporan, muat_data, mulai_cepat, panduan, tautan
 from src import studi_peristiwa as sp
 from src.ambil_harga import TICKER
 
@@ -275,6 +275,10 @@ def tampilkan_tip(label: str) -> None:
 
 LABEL_TAB = ["📈 War chart", "🎯 Single event", "📊 All wars", "🔥 War intensity", "🛡️ Defense or tech?",
              "🗂️ Data & sources", "⚙️ How it works"]
+# APA: tiga langkah pertama untuk pengunjung baru (lihat src/mulai_cepat.py). MENGAPA: aplikasi ini punya
+# banyak tab; pengunjung yang baru datang langsung tahu harus mulai dari mana.
+with st.expander(mulai_cepat.JUDUL, expanded=False):
+    st.markdown(mulai_cepat.teks_mulai(LABEL_TAB))
 tab_grafik, tab_satu, tab_semua, tab_intensitas, tab_tech, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ----------------------------------------------------------------------------
