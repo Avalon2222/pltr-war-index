@@ -64,6 +64,16 @@ diikuti lonjakan lebih dari 20% di atas pasar, dan pola "naik saat perang, turun
 kuat untuk disebut bukti. Beberapa lonjakan yang paling besar (Tower 22 Januari 2024, serangan Israel ke Iran Oktober
 2024) ternyata bertepatan dengan laporan keuangan PLTR, yang sering membuat sahamnya naik 20-30% dalam sehari.
 
+## 🚀 Mulai dari sini
+
+**Apakah saham Palantir bergerak berbeda saat perang pecah?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **📈 War chart**: Lihat harga saham PLTR bersama tanggal pecahnya perang.
+2. **🎯 Single event**: Pilih satu peristiwa untuk melihat gerakan saham yang tidak dijelaskan oleh gerakan pasar.
+3. **📊 All wars**: Cek hasil event study untuk semua perang beserta uji plasebonya.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |
