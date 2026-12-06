@@ -23,7 +23,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import aksesibel, glosarium, intensitas, kesegaran, laporan, muat_data, tautan
+from src import aksesibel, glosarium, intensitas, kesegaran, laporan, muat_data, panduan, tautan
 from src import studi_peristiwa as sp
 from src.ambil_harga import TICKER
 
@@ -262,16 +262,26 @@ KESEGARAN = [
     kesegaran.ringkas_dataset("Peristiwa perang (kurasi)", peristiwa_semua["tanggal"], "statis"),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
 
-tab_grafik, tab_satu, tab_semua, tab_intensitas, tab_tech, tab_data, tab_cara = st.tabs(
-    ["📈 War chart", "🎯 Single event", "📊 All wars", "🔥 War intensity", "🛡️ Defense or tech?",
-     "🗂️ Data & sources", "⚙️ How it works"]
-)
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
+
+LABEL_TAB = ["📈 War chart", "🎯 Single event", "📊 All wars", "🔥 War intensity", "🛡️ Defense or tech?",
+             "🗂️ Data & sources", "⚙️ How it works"]
+tab_grafik, tab_satu, tab_semua, tab_intensitas, tab_tech, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ----------------------------------------------------------------------------
 # 4a. GRAFIK HARGA + PERISTIWA
 # ----------------------------------------------------------------------------
 with tab_grafik:
+    tampilkan_tip(LABEL_TAB[0])
     belajar("Garis oranye adalah harga penutupan saham. Setiap titik berwarna adalah satu peristiwa perang. "
             "Arahkan kursor ke titik untuk melihat nama peristiwanya, lalu lihat apakah harganya naik setelah itu. "
             "Grafik bawah menunjukkan korban konflik dunia per minggu menurut UCDP.")
@@ -348,6 +358,7 @@ with tab_grafik:
 # 4b. SATU PERISTIWA
 # ----------------------------------------------------------------------------
 with tab_satu:
+    tampilkan_tip(LABEL_TAB[1])
     belajar("**Abnormal return (AR)** = return asli dikurangi return yang 'seharusnya' terjadi kalau saham hanya "
             "mengikuti pasar. **CAR** adalah jumlah AR dari hari ke hari. CAR +20% berarti saham naik 20 poin persen "
             "lebih tinggi daripada yang bisa dijelaskan oleh gerakan pasar.")
@@ -419,6 +430,7 @@ with tab_satu:
 # 4c. SEMUA PERANG
 # ----------------------------------------------------------------------------
 with tab_semua:
+    tampilkan_tip(LABEL_TAB[2])
     belajar("Satu peristiwa bisa kebetulan. Di sini semua peristiwa digabung: kalau perang memang menguntungkan "
             "Palantir, rata-rata CAR-nya harus jelas di atas nol **dan** lebih ekstrem dibanding tanggal acak. "
             "Itulah gunanya uji plasebo di bagian bawah.")
@@ -519,6 +531,7 @@ with tab_semua:
 # 4d. INTENSITAS PERANG
 # ----------------------------------------------------------------------------
 with tab_intensitas:
+    tampilkan_tip(LABEL_TAB[3])
     belajar("Event study hanya melihat tanggal tertentu. Di sini kita melihat setiap minggu: apakah minggu dengan "
             "lonjakan korban konflik juga minggu ketika saham naik lebih tinggi dari pasar? Kalau korelasinya di dalam "
             "pita abu-abu, hubungannya tidak bisa dibedakan dari kebetulan.")
@@ -594,6 +607,7 @@ with tab_intensitas:
 # 4e. PERTAHANAN ATAU TEKNOLOGI?
 # ----------------------------------------------------------------------------
 with tab_tech:
+    tampilkan_tip(LABEL_TAB[4])
     belajar("Kalau Palantir benar-benar 'saham perang', harganya seharusnya bergerak bersama Lockheed Martin dan "
             "ETF pertahanan. Korelasi 1 = selalu bergerak searah, 0 = tidak ada hubungan.")
     c1, c2 = st.columns([1.4, 1])
@@ -671,6 +685,7 @@ with tab_tech:
 # 4f. DATA & SUMBER
 # ----------------------------------------------------------------------------
 with tab_data:
+    tampilkan_tip(LABEL_TAB[5])
     st.markdown("##### Peristiwa perang yang diuji")
     tampil = peristiwa_semua.assign(tanggal=peristiwa_semua["tanggal"].dt.date)[
         ["tanggal", "peristiwa", "label_kategori", "kawasan", "keterangan", "sumber"]]
@@ -707,6 +722,7 @@ with tab_data:
 # 4g. CARA KERJA
 # ----------------------------------------------------------------------------
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[6])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
