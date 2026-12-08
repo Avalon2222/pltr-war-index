@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "PLTR War Index"
+abstract: "Every war has a ticker. Saham Palantir diuji dengan event study terhadap 48 perang, serangan AS, dan gencatan senjata sejak IPO: abnormal return, uji plasebo, korban UCDP. Python · Plotly · Streamlit"
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/pltr-war-index"
+url: "https://pltr-war-index.streamlit.app"
+license: MIT
+date-released: "2026-11-05"
+keywords:
+  - "abnormal-returns"
+  - "data-visualization"
+  - "defense-stocks"
+  - "event-study"
+  - "geopolitics"
+  - "palantir"
+  - "plotly"
+  - "pltr"
+references:
+  - type: data
+    title: "Yahoo Finance: harga harian PLTR, SPY, QQQ, ITA, LMT, NOC, RTX, GD"
+    authors:
+      - name: "Yahoo Finance"
+    url: "https://finance.yahoo.com/quote/PLTR/"
+  - type: data
+    title: "UCDP Georeferenced Event Dataset (GED) Global version 26.1"
+    authors:
+      - name: "Uppsala Conflict Data Program"
+    url: "https://ucdp.uu.se/downloads/"
+    year: 2026
+  - type: data
+    title: "UCDP Candidate Events Dataset 2026"
+    authors:
+      - name: "Uppsala Conflict Data Program"
+    url: "https://ucdp.uu.se/downloads/"
+    year: 2026
+  - type: data
+    title: "48 peristiwa perang dan gencatan senjata 2020-2026"
+    authors:
+      - name: "Avalon2222"
+    url: "https://github.com/Avalon2222/pltr-war-index/blob/main/data/SUMBER_DATA.md"
+    year: 2026
