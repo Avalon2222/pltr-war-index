@@ -1,0 +1,65 @@
+{
+  "dibuat": "2026-12-09T13:15:28+07:00",
+  "berkas": {
+    "harga_saham.csv": {
+      "nama": "harga_saham.csv",
+      "ukuran": 475215,
+      "baris": 12424,
+      "kolom": [
+        "tanggal",
+        "ticker",
+        "close",
+        "adj_close",
+        "volume"
+      ],
+      "sidik": "294a0c4af32c"
+    },
+    "konflik_harian.csv": {
+      "nama": "konflik_harian.csv",
+      "ukuran": 128130,
+      "baris": 2465,
+      "kolom": [
+        "tanggal",
+        "korban_Rusia-Ukraina",
+        "korban_Israel-Gaza-Lebanon",
+        "korban_Iran",
+        "korban_Yaman",
+        "korban_Suriah",
+        "korban_Sudan",
+        "korban_Etiopia",
+        "korban_Myanmar",
+        "korban_RD Kongo",
+        "korban_Sahel",
+        "korban_Lainnya",
+        "korban_total",
+        "kejadian_total",
+        "status"
+      ],
+      "sidik": "aba9c19e6c30"
+    },
+    "laporan_keuangan_pltr.csv": {
+      "nama": "laporan_keuangan_pltr.csv",
+      "ukuran": 497,
+      "baris": 25,
+      "kolom": [
+        "tanggal_rilis",
+        "kuartal"
+      ],
+      "sidik": "4fffdb132f61"
+    },
+    "peristiwa_perang.csv": {
+      "nama": "peristiwa_perang.csv",
+      "ukuran": 9580,
+      "baris": 48,
+      "kolom": [
+        "tanggal",
+        "peristiwa",
+        "kategori",
+        "kawasan",
+        "keterangan",
+        "sumber"
+      ],
+      "sidik": "7022c7148ab0"
+    }
+  }
+}
