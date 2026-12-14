@@ -300,6 +300,26 @@ Yang paling penting tetap sumber aslinya. Sebutkan juga:
 - [UCDP Candidate Events Dataset 2026](https://ucdp.uu.se/downloads/), Uppsala Conflict Data Program. Lisensi: CC BY 4.0
 - [48 peristiwa perang dan gencatan senjata 2020-2026](https://github.com/Avalon2222/pltr-war-index/blob/main/data/SUMBER_DATA.md), Avalon2222. Lisensi: MIT
 
+## 🔢 Format angka ringkas
+
+Angka besar lebih enak dibaca dalam bentuk ringkas. Modul `src/angka_singkat.py` menyediakan helper kecil
+yang bisa dipakai di mana saja:
+
+| Fungsi | Contoh | Hasil |
+|---|---|---|
+| `singkat(nilai)` | `singkat(2_500_000)` | `2,5 jt` |
+| `ribuan(nilai, desimal)` | `ribuan(1234.5, 2)` | `1.234,50` |
+| `persen_dari(bagian, total)` | `persen_dari(25, 200)` | `12,5%` |
+| `format_tabel(df)` | semua kolom angka | teks siap tampil |
+
+Satuan yang dipakai: `rb` (ribu), `jt` (juta), `M` (miliar), `T` (triliun). Nilai kosong ditampilkan sebagai `–`.
+Coba langsung dari terminal:
+
+```bash
+python -m src.angka_singkat 1234567
+# 1,2 jt	1.234.567
+```
+
 ## Lisensi
 
 MIT untuk kode. Data mengikuti lisensi sumbernya: UCDP (CC BY 4.0), harga Yahoo Finance hanya untuk keperluan
