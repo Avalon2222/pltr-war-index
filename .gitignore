@@ -6,3 +6,4 @@ venv/
 data/mentah/
 .DS_Store
 Thumbs.db
+*-paket-data.zip
