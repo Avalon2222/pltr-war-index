@@ -408,6 +408,23 @@ python -m src.cuplikan          # tulis cuplikan baru
 python -m src.cuplikan --cek    # hanya tampilkan perbedaan (keluar 1 kalau ada yang berubah)
 ```
 
+## 🖨️ Halaman cetak
+
+Mencetak aplikasinya langsung dari peramban ikut membawa menu dan tombol. Bagian **🖨️ Halaman cetak** menyusun satu
+berkas data menjadi halaman A4 yang bersih: ringkasan setiap kolom, tabel dengan judul kolom yang berulang di setiap
+lembar, dan sumber datanya. Kolom dan jumlah barisnya bisa dipilih, dan kertasnya otomatis mendatar untuk tabel lebar.
+Unduh berkas `.html`-nya, buka di peramban, lalu cetak atau simpan sebagai PDF.
+
+Dari terminal:
+
+```bash
+python -m src.halaman_cetak data/konflik_harian.csv
+python -m src.halaman_cetak data/konflik_harian.csv --kolom "tanggal,korban_Rusia-Ukraina,korban_Israel-Gaza-Lebanon" --baris 50 --keluar cetak.html
+```
+
+Kalau hanya sebagian baris atau kolom yang dicetak, halamannya menyebutkan berapa dari keseluruhannya. Logikanya ada di
+`src/halaman_cetak.py` dan diuji di `tests/test_halaman_cetak.py`.
+
 ## 📗 Ekspor ke Excel
 
 Lebih nyaman mengolah angka di spreadsheet? Bagian **📗 Ekspor ke Excel** di aplikasi menyediakan satu buku kerja
@@ -419,8 +436,8 @@ dipotong dengan catatan di daftar isi. Isi yang sama selalu menghasilkan berkas 
 Buku kerja yang sama bisa dibuat dan diperiksa dari terminal:
 
 ```bash
-python -m src.ekspor_excel                       # tulis -semua-tabel.xlsx
-python -m src.ekspor_excel --cek -semua-tabel.xlsx   # cocokkan isi lembar dengan data/ saat ini
+python -m src.ekspor_excel                       # tulis pltr-war-index-semua-tabel.xlsx
+python -m src.ekspor_excel --cek pltr-war-index-semua-tabel.xlsx   # cocokkan isi lembar dengan data/ saat ini
 ```
 
 ## 📦 Paket data lengkap
