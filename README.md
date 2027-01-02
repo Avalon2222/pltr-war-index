@@ -408,6 +408,31 @@ python -m src.cuplikan          # tulis cuplikan baru
 python -m src.cuplikan --cek    # hanya tampilkan perbedaan (keluar 1 kalau ada yang berubah)
 ```
 
+## 🧩 Gabung dua berkas
+
+Data di folder `data/` terpecah ke beberapa berkas yang saling merujuk lewat kode. Bagian **🧩 Gabung dua berkas**
+menambahkan kolom dari satu berkas ke berkas lain. Contoh bawaannya menaruh jumlah korban konflik di sebelah harga
+penutupan saham pada tanggal yang sama. Pasangan kolom yang cocok dicari dari isinya, dan hasilnya bisa diunduh
+sebagai CSV.
+
+Dari terminal:
+
+```bash
+python -m src.gabung_berkas data/harga_saham.csv data/konflik_harian.csv
+python -m src.gabung_berkas data/harga_saham.csv data/konflik_harian.csv --kunci tanggal=tanggal --irisan --keluar gabungan.csv
+```
+
+Perintah pertama hanya menampilkan ringkasannya:
+
+```text
+harga_saham.csv + konflik_harian.csv lewat tanggal = tanggal
+12.056 dari 12.536 baris mendapat pasangan (96,2 %). Kunci yang tidak ditemukan: 2026-10-01, 2026-10-02, 2026-10-05, dan 57 lainnya.
+```
+
+Ringkasannya selalu menyebutkan baris yang tidak mendapat pasangan dan baris yang berlipat karena kuncinya berulang,
+dua hal yang mudah terlewat saat menggabungkan di spreadsheet. Kunci kosong tidak pernah dianggap cocok. Logikanya ada
+di `src/gabung_berkas.py` dan diuji di `tests/test_gabung_berkas.py`.
+
 ## 🖨️ Halaman cetak
 
 Mencetak aplikasinya langsung dari peramban ikut membawa menu dan tombol. Bagian **🖨️ Halaman cetak** menyusun satu
